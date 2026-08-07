@@ -1,0 +1,3 @@
+/home/vedanshu/Documents/Spider Rescue/build/CMakeFiles/SpiderRescue.dir
+/home/vedanshu/Documents/Spider Rescue/build/CMakeFiles/edit_cache.dir
+/home/vedanshu/Documents/Spider Rescue/build/CMakeFiles/rebuild_cache.dir
