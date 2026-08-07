@@ -201,6 +201,30 @@ src/TextureManager.cpp.s:
 	$(MAKE) $(MAKESILENT) -f CMakeFiles/SpiderRescue.dir/build.make CMakeFiles/SpiderRescue.dir/src/TextureManager.cpp.s
 .PHONY : src/TextureManager.cpp.s
 
+src/Web.o: src/Web.cpp.o
+.PHONY : src/Web.o
+
+# target to build an object file
+src/Web.cpp.o:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/SpiderRescue.dir/build.make CMakeFiles/SpiderRescue.dir/src/Web.cpp.o
+.PHONY : src/Web.cpp.o
+
+src/Web.i: src/Web.cpp.i
+.PHONY : src/Web.i
+
+# target to preprocess a source file
+src/Web.cpp.i:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/SpiderRescue.dir/build.make CMakeFiles/SpiderRescue.dir/src/Web.cpp.i
+.PHONY : src/Web.cpp.i
+
+src/Web.s: src/Web.cpp.s
+.PHONY : src/Web.s
+
+# target to generate assembly for a file
+src/Web.cpp.s:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/SpiderRescue.dir/build.make CMakeFiles/SpiderRescue.dir/src/Web.cpp.s
+.PHONY : src/Web.cpp.s
+
 src/main.o: src/main.cpp.o
 .PHONY : src/main.o
 
@@ -243,6 +267,9 @@ help:
 	@echo "... src/TextureManager.o"
 	@echo "... src/TextureManager.i"
 	@echo "... src/TextureManager.s"
+	@echo "... src/Web.o"
+	@echo "... src/Web.i"
+	@echo "... src/Web.s"
 	@echo "... src/main.o"
 	@echo "... src/main.i"
 	@echo "... src/main.s"

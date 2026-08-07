@@ -11,6 +11,7 @@ set(CMAKE_DEPENDS_DEPENDENCY_FILES
   "/home/vedanshu/Documents/Spider Rescue/src/Game.cpp" "CMakeFiles/SpiderRescue.dir/src/Game.cpp.o" "gcc" "CMakeFiles/SpiderRescue.dir/src/Game.cpp.o.d"
   "/home/vedanshu/Documents/Spider Rescue/src/Player.cpp" "CMakeFiles/SpiderRescue.dir/src/Player.cpp.o" "gcc" "CMakeFiles/SpiderRescue.dir/src/Player.cpp.o.d"
   "/home/vedanshu/Documents/Spider Rescue/src/TextureManager.cpp" "CMakeFiles/SpiderRescue.dir/src/TextureManager.cpp.o" "gcc" "CMakeFiles/SpiderRescue.dir/src/TextureManager.cpp.o.d"
+  "/home/vedanshu/Documents/Spider Rescue/src/Web.cpp" "CMakeFiles/SpiderRescue.dir/src/Web.cpp.o" "gcc" "CMakeFiles/SpiderRescue.dir/src/Web.cpp.o.d"
   "/home/vedanshu/Documents/Spider Rescue/src/main.cpp" "CMakeFiles/SpiderRescue.dir/src/main.cpp.o" "gcc" "CMakeFiles/SpiderRescue.dir/src/main.cpp.o.d"
   "" "SpiderRescue" "gcc" "CMakeFiles/SpiderRescue.dir/link.d"
   )

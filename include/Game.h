@@ -1,7 +1,9 @@
 #ifndef GAME_H
 #define GAME_H
+#include <vector>
 #include "Player.h"
 #include "TextureManager.h"
+#include "Web.h"
 
 #include <SDL2/SDL.h>
 
@@ -14,6 +16,8 @@ public:
     bool init();
     void run();
     void clean();
+
+    std::vector<Web> webs;
 
 private:
     Player* player;

@@ -13,6 +13,9 @@ public:
 
     void update(float dt);
     void render(SDL_Renderer* renderer);
+    float getX() const;
+    float getY() const;
+    int getWidth() const;
 
 private:
     float x;

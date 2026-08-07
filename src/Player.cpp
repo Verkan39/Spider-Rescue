@@ -44,3 +44,18 @@ void Player::render(SDL_Renderer* renderer)
                    nullptr,
                    &dest);
 }
+
+float Player::getX() const
+{
+    return x;
+}
+
+float Player::getY() const
+{
+    return y;
+}
+
+int Player::getWidth() const
+{
+    return width;
+}

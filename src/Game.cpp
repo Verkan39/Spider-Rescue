@@ -1,4 +1,5 @@
 #include "Game.h"
+#include <algorithm>
 
 Game::Game()
     : window(nullptr),
@@ -65,6 +66,20 @@ void Game::processEvents()
     {
         if (event.type == SDL_QUIT)
             isRunning = false;
+
+        if (event.type == SDL_KEYDOWN)
+        {
+            if (event.key.keysym.scancode == SDL_SCANCODE_SPACE)
+            {
+                float webX =
+                    player->getX() + player->getWidth() / 2.0f - 4;
+
+                float webY =
+                    player->getY();
+
+                webs.emplace_back(webX, webY);
+            }
+        }
     }
 }
 
@@ -79,6 +94,22 @@ void Game::update(float dt)
         player->moveRight(dt);
 
     player->update(dt);
+
+    for (auto& web : webs)
+    {
+        web.update(dt);
+    }
+
+    webs.erase(
+        std::remove_if(
+            webs.begin(),
+            webs.end(),
+            [](const Web& web)
+            {
+                return web.isOffScreen();
+            }),
+        webs.end()
+    );
 }
 void Game::render()
 {
@@ -86,7 +117,9 @@ void Game::render()
     SDL_RenderClear(renderer);
 
     player->render(renderer);
-
+    for(auto& web: webs){
+        web.render(renderer);
+    }
     SDL_RenderPresent(renderer);
 }
 

@@ -6,6 +6,8 @@ file(REMOVE_RECURSE
   "CMakeFiles/SpiderRescue.dir/src/Player.cpp.o.d"
   "CMakeFiles/SpiderRescue.dir/src/TextureManager.cpp.o"
   "CMakeFiles/SpiderRescue.dir/src/TextureManager.cpp.o.d"
+  "CMakeFiles/SpiderRescue.dir/src/Web.cpp.o"
+  "CMakeFiles/SpiderRescue.dir/src/Web.cpp.o.d"
   "CMakeFiles/SpiderRescue.dir/src/main.cpp.o"
   "CMakeFiles/SpiderRescue.dir/src/main.cpp.o.d"
   "SpiderRescue"

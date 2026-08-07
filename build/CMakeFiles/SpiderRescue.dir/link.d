@@ -6,6 +6,7 @@ SpiderRescue: \
   CMakeFiles/SpiderRescue.dir/src/Game.cpp.o \
   CMakeFiles/SpiderRescue.dir/src/Player.cpp.o \
   CMakeFiles/SpiderRescue.dir/src/TextureManager.cpp.o \
+  CMakeFiles/SpiderRescue.dir/src/Web.cpp.o \
   /usr/lib/x86_64-linux-gnu/libSDL2.so \
   /usr/lib/x86_64-linux-gnu/libSDL2_image.so \
   /usr/lib/x86_64-linux-gnu/libSDL2_ttf.so \
@@ -103,6 +104,8 @@ CMakeFiles/SpiderRescue.dir/src/Game.cpp.o:
 CMakeFiles/SpiderRescue.dir/src/Player.cpp.o:
 
 CMakeFiles/SpiderRescue.dir/src/TextureManager.cpp.o:
+
+CMakeFiles/SpiderRescue.dir/src/Web.cpp.o:
 
 /usr/lib/x86_64-linux-gnu/libSDL2.so:
 

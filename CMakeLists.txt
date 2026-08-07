@@ -17,6 +17,7 @@ add_executable(
     src/Game.cpp
     src/Player.cpp
     src/TextureManager.cpp
+    src/Web.cpp
 )
 
 target_link_libraries(
