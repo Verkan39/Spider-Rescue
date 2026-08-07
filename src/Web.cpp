@@ -1,13 +1,8 @@
 #include "Web.h"
 
 Web::Web(float x, float y)
+    : Entity(x, y, 8, 30)
 {
-    this->x = x;
-    this->y = y;
-
-    width = 8;
-    height = 30;
-
     speed = 700.0f;
 }
 

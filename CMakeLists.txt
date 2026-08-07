@@ -18,6 +18,7 @@ add_executable(
     src/Player.cpp
     src/TextureManager.cpp
     src/Web.cpp
+    src/Entity.cpp
 )
 
 target_link_libraries(

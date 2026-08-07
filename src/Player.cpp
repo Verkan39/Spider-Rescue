@@ -1,15 +1,9 @@
 #include "Player.h"
 
 Player::Player(SDL_Texture* texture)
+    : Entity(400 - 32, 500, 64, 64)
 {
     this->texture = texture;
-
-    width = 64;
-    height = 64;
-
-    x = 400 - width / 2;
-    y = 500;
-
     speed = 400.0f;
 }
 void Player::moveLeft(float dt)
@@ -43,19 +37,4 @@ void Player::render(SDL_Renderer* renderer)
                    texture,
                    nullptr,
                    &dest);
-}
-
-float Player::getX() const
-{
-    return x;
-}
-
-float Player::getY() const
-{
-    return y;
-}
-
-int Player::getWidth() const
-{
-    return width;
 }

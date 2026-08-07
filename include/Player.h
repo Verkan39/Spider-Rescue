@@ -1,9 +1,10 @@
 #ifndef PLAYER_H
 #define PLAYER_H
+#include "Entity.h"
 
 #include <SDL2/SDL.h>
 
-class Player
+class Player : public Entity
 {
 public:
     Player(SDL_Texture* texture);
@@ -11,20 +12,12 @@ public:
     void moveLeft(float dt);
     void moveRight(float dt);
 
-    void update(float dt);
-    void render(SDL_Renderer* renderer);
-    float getX() const;
-    float getY() const;
-    int getWidth() const;
+    void update(float dt) override;
+    void render(SDL_Renderer* renderer) override;
 
 private:
-    float x;
-    float y;
 
     float speed;
-
-    int width;
-    int height;
     SDL_Texture* texture;
 };
 

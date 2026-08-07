@@ -1,26 +1,21 @@
 #ifndef WEB_H
 #define WEB_H
-
+#include "Entity.h"
 #include <SDL2/SDL.h>
 
-class Web
+class Web : public Entity
 {
 public:
     Web(float x, float y);
 
-    void update(float dt);
-    void render(SDL_Renderer* renderer);
+    void update(float dt) override;
+    void render(SDL_Renderer* renderer) override;
 
     bool isOffScreen() const;
 
 private:
-    float x;
-    float y;
 
     float speed;
-
-    int width;
-    int height;
 };
 
 #endif
