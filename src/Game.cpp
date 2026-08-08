@@ -63,6 +63,68 @@ bool Game::init()
     return true;
 }
 
+void Game::handleCollisions()
+{
+    std::vector<bool> webHit(webs.size(), false);
+    std::vector<bool> hazardHit(hazards.size(), false);
+
+    for (int i = 0; i < webs.size(); i++)
+    {
+        for (int j = 0; j < hazards.size(); j++)
+        {
+            if (CollisionManager::checkCollision(webs[i], hazards[j]))
+            {
+                webHit[i] = true;
+                hazardHit[j] = true;
+            }
+        }
+    }
+
+    std::vector<Web> remainingWebs;
+
+    for (int i = 0; i < webs.size(); i++)
+    {
+        if (!webHit[i])
+            remainingWebs.push_back(webs[i]);
+    }
+
+    std::vector<Hazard> remainingHazards;
+
+    for (int i = 0; i < hazards.size(); i++)
+    {
+        if (!hazardHit[i])
+            remainingHazards.push_back(hazards[i]);
+    }
+
+    webs = std::move(remainingWebs);
+    hazards = std::move(remainingHazards);
+}
+
+void Game::cleanupObjects()
+{
+    webs.erase(
+        std::remove_if(
+            webs.begin(),
+            webs.end(),
+            [](const Web& web)
+            {
+                return web.isOffScreen();
+            }),
+        webs.end()
+    );
+
+    hazards.erase(
+        std::remove_if(
+            hazards.begin(),
+            hazards.end(),
+            [](const Hazard& hazard)
+            {
+                return hazard.isOffScreen();
+            }),
+        hazards.end()
+    );
+}
+
 void Game::processEvents()
 {
     SDL_Event event;
@@ -147,40 +209,44 @@ void Game::update(float dt)
         hazard.update(dt);
     }
 
-    std::vector<bool> webDestroyed(webs.size(), false);
-    std::vector<bool> hazardDestroyed(hazards.size(), false);
+    handleCollisions();
 
-    for (int i = 0; i < webs.size(); i++)
-    {
-        for (int j = 0; j < hazards.size(); j++)
-        {
-            if (CollisionManager::checkCollision(webs[i], hazards[j]))
-            {
-                webDestroyed[i]=true;
-                hazardDestroyed[j]=true;
-            }
-        }
-    }
+    cleanupObjects();
 
-    std::vector<Web> remainingWebs;
-    for (int i = 0; i < webs.size(); i++)
-    {
-        if (!webDestroyed[i])
-        {
-            remainingWebs.push_back(webs[i]);
-        }
-    }
-    webs = std::move(remainingWebs);
+    // std::vector<bool> webDestroyed(webs.size(), false);
+    // std::vector<bool> hazardDestroyed(hazards.size(), false);
 
-    std::vector<Hazard> remainingHazards;
-    for (int i = 0; i < hazards.size(); i++)
-    {
-        if (!hazardDestroyed[i])
-        {
-            remainingHazards.push_back(hazards[i]);
-        }
-    }
-    hazards = std::move(remainingHazards);
+    // for (int i = 0; i < webs.size(); i++)
+    // {
+    //     for (int j = 0; j < hazards.size(); j++)
+    //     {
+    //         if (CollisionManager::checkCollision(webs[i], hazards[j]))
+    //         {
+    //             webDestroyed[i]=true;
+    //             hazardDestroyed[j]=true;
+    //         }
+    //     }
+    // }
+
+    // std::vector<Web> remainingWebs;
+    // for (int i = 0; i < webs.size(); i++)
+    // {
+    //     if (!webDestroyed[i])
+    //     {
+    //         remainingWebs.push_back(webs[i]);
+    //     }
+    // }
+    // webs = std::move(remainingWebs);
+
+    // std::vector<Hazard> remainingHazards;
+    // for (int i = 0; i < hazards.size(); i++)
+    // {
+    //     if (!hazardDestroyed[i])
+    //     {
+    //         remainingHazards.push_back(hazards[i]);
+    //     }
+    // }
+    // hazards = std::move(remainingHazards);
 }
 void Game::render()
 {

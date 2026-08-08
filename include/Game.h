@@ -30,6 +30,8 @@ private:
     void processEvents();
     void update(float deltaTime);
     void render();
+    void handleCollisions();
+    void cleanupObjects();
 
 private:
     SDL_Window* window;

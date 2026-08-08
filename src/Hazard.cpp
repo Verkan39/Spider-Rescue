@@ -27,5 +27,5 @@ void Hazard::render(SDL_Renderer* renderer)
 
 bool Hazard::isOffScreen() const
 {
-    return y > 600;
+    return y>600;
 }
