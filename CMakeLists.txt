@@ -21,6 +21,7 @@ add_executable(
     src/Entity.cpp
     src/Hazard.cpp
     src/CollisionManager.cpp
+    src/TextManager.cpp
 )
 
 target_link_libraries(

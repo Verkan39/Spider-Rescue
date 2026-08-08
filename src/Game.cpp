@@ -1,6 +1,8 @@
 #include "Game.h"
 #include "CollisionManager.h"
 #include <algorithm>
+#include <SDL2/SDL_ttf.h>
+#include <string>
 
 Game::Game()
     : window(nullptr),
@@ -10,7 +12,10 @@ Game::Game()
       windowWidth(800),
       windowHeight(600),
       spawnTimer(0.0f),
-      spawnInterval(1.0f)
+      spawnInterval(1.0f),
+      score(0),
+      textManager(nullptr),
+      lives(3)
 {
 }
 
@@ -23,6 +28,12 @@ bool Game::init()
     if (SDL_Init(SDL_INIT_VIDEO) < 0)
         return false;
     
+    if (TTF_Init() == -1)
+    {
+        SDL_Log("Failed to initialize SDL_ttf: %s", TTF_GetError());
+        return false;
+    }
+
     if (!(IMG_Init(IMG_INIT_PNG) & IMG_INIT_PNG))
     {
         SDL_Log("Failed to initialize SDL_image: %s", IMG_GetError());
@@ -54,6 +65,14 @@ bool Game::init()
 
     textureManager = new TextureManager(renderer);
 
+    textManager = new TextManager(renderer);
+    if (!textManager->loadFont(
+            "assets/fonts/game_font.ttf",
+            24))
+    {
+        return false;
+    }
+
     SDL_Texture* playerTexture =
     textureManager->loadTexture("assets/images/spiderman.png");
 
@@ -72,10 +91,12 @@ void Game::handleCollisions()
     {
         for (int j = 0; j < hazards.size(); j++)
         {
-            if (CollisionManager::checkCollision(webs[i], hazards[j]))
+            if (!hazardHit[j] && CollisionManager::checkCollision(webs[i], hazards[j]))
             {
                 webHit[i] = true;
                 hazardHit[j] = true;
+
+                score++;
             }
         }
     }
@@ -261,6 +282,12 @@ void Game::render()
     {
         hazard.render(renderer);
     }
+
+    textManager->renderText(
+        "SCORE: "+std::to_string(score),
+        20,
+        20
+    );
     SDL_RenderPresent(renderer);
 }
 
@@ -287,10 +314,12 @@ void Game::run()
 
 void Game::clean()
 {
-    delete player;
     delete textureManager;
+    delete textManager;
+    delete player;
     SDL_DestroyRenderer(renderer);
     SDL_DestroyWindow(window);
     IMG_Quit();
+    TTF_Quit();
     SDL_Quit();
 }

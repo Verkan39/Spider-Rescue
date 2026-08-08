@@ -5,6 +5,7 @@
 #include "TextureManager.h"
 #include "Web.h"
 #include "Hazard.h"
+#include "TextManager.h"
 
 #include <SDL2/SDL.h>
 
@@ -24,6 +25,7 @@ public:
 private:
     Player* player;
     TextureManager* textureManager;
+    TextManager* textManager;
     SDL_Texture* hazardTexture;
 
 private:
@@ -32,6 +34,7 @@ private:
     void render();
     void handleCollisions();
     void cleanupObjects();
+    int score;
 
 private:
     SDL_Window* window;
@@ -39,6 +42,7 @@ private:
 
     bool isRunning;
 
+    int lives;
     int windowWidth;
     int windowHeight;
     float spawnTimer;
