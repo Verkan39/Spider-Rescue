@@ -4,6 +4,7 @@
 #include "Player.h"
 #include "TextureManager.h"
 #include "Web.h"
+#include "Hazard.h"
 
 #include <SDL2/SDL.h>
 
@@ -18,10 +19,12 @@ public:
     void clean();
 
     std::vector<Web> webs;
+    std::vector<Hazard> hazards;
 
 private:
     Player* player;
     TextureManager* textureManager;
+    SDL_Texture* hazardTexture;
 
 private:
     void processEvents();
@@ -36,6 +39,8 @@ private:
 
     int windowWidth;
     int windowHeight;
+    float spawnTimer;
+    float spawnInterval;
 };
 
 #endif

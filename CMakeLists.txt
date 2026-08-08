@@ -19,6 +19,8 @@ add_executable(
     src/TextureManager.cpp
     src/Web.cpp
     src/Entity.cpp
+    src/Hazard.cpp
+    src/CollisionManager.cpp
 )
 
 target_link_libraries(

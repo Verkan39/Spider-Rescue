@@ -1,12 +1,16 @@
 #include "Game.h"
+#include "CollisionManager.h"
 #include <algorithm>
 
 Game::Game()
     : window(nullptr),
       renderer(nullptr),
+      hazardTexture(nullptr),
       isRunning(false),
       windowWidth(800),
-      windowHeight(600)
+      windowHeight(600),
+      spawnTimer(0.0f),
+      spawnInterval(1.0f)
 {
 }
 
@@ -53,6 +57,7 @@ bool Game::init()
     SDL_Texture* playerTexture =
     textureManager->loadTexture("assets/images/spiderman.png");
 
+    hazardTexture =textureManager->loadTexture("assets/images/bomb.png");
     player = new Player(playerTexture);
 
     return true;
@@ -110,6 +115,72 @@ void Game::update(float dt)
             }),
         webs.end()
     );
+
+    hazards.erase(
+        std::remove_if(
+            hazards.begin(),
+            hazards.end(),
+            [](const Hazard& h)
+            {
+                return h.isOffScreen();
+            }),
+        hazards.end()
+    );
+
+    spawnTimer += dt;
+
+    if (spawnTimer >= spawnInterval)
+    {
+        spawnTimer = 0.0f;
+
+        float x = rand() % (windowWidth - 50);
+
+        hazards.emplace_back(
+            x,
+            -50,
+            hazardTexture
+        );
+    }
+
+    for (auto& hazard : hazards)
+    {
+        hazard.update(dt);
+    }
+
+    std::vector<bool> webDestroyed(webs.size(), false);
+    std::vector<bool> hazardDestroyed(hazards.size(), false);
+
+    for (int i = 0; i < webs.size(); i++)
+    {
+        for (int j = 0; j < hazards.size(); j++)
+        {
+            if (CollisionManager::checkCollision(webs[i], hazards[j]))
+            {
+                webDestroyed[i]=true;
+                hazardDestroyed[j]=true;
+            }
+        }
+    }
+
+    std::vector<Web> remainingWebs;
+    for (int i = 0; i < webs.size(); i++)
+    {
+        if (!webDestroyed[i])
+        {
+            remainingWebs.push_back(webs[i]);
+        }
+    }
+    webs = std::move(remainingWebs);
+
+    std::vector<Hazard> remainingHazards;
+    for (int i = 0; i < hazards.size(); i++)
+    {
+        if (!hazardDestroyed[i])
+        {
+            remainingHazards.push_back(hazards[i]);
+        }
+    }
+    hazards = std::move(remainingHazards);
 }
 void Game::render()
 {
@@ -119,6 +190,10 @@ void Game::render()
     player->render(renderer);
     for(auto& web: webs){
         web.render(renderer);
+    }
+    for (auto& hazard : hazards)
+    {
+        hazard.render(renderer);
     }
     SDL_RenderPresent(renderer);
 }
