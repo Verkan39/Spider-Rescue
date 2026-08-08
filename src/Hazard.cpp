@@ -29,3 +29,8 @@ bool Hazard::isOffScreen() const
 {
     return y>600;
 }
+
+bool Hazard::reachedDangerLine() const
+{
+    return y + height >= 500;
+}

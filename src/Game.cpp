@@ -15,7 +15,8 @@ Game::Game()
       spawnInterval(1.0f),
       score(0),
       textManager(nullptr),
-      lives(3)
+      lives(3),
+      gamestate(GameState::PLAYING)
 {
 }
 
@@ -146,6 +147,15 @@ void Game::cleanupObjects()
     );
 }
 
+void Game::restartGame(){
+    score=0;
+    lives=3;
+    gamestate=GameState::PLAYING;
+    webs.clear();
+    hazards.clear();
+    spawnTimer=0.0f;
+}
+
 void Game::processEvents()
 {
     SDL_Event event;
@@ -157,6 +167,11 @@ void Game::processEvents()
 
         if (event.type == SDL_KEYDOWN)
         {
+            if(gamestate==GameState::GAME_OVER){
+                if(event.key.keysym.sym==SDLK_r || event.key.keysym.sym==SDLK_SPACE){
+                    restartGame();
+                }
+            }
             if (event.key.keysym.scancode == SDL_SCANCODE_SPACE)
             {
                 float webX =
@@ -171,8 +186,40 @@ void Game::processEvents()
     }
 }
 
+void Game::handleHazardReachesLine()
+{
+    hazards.erase(
+        std::remove_if(
+            hazards.begin(),
+            hazards.end(),
+            [this](const Hazard& hazard)
+            {
+                if (hazard.reachedDangerLine())
+                {
+                    lives--;
+
+                    SDL_Log(
+                        "Hazard reached the line! Lives: %d",
+                        lives
+                    );
+                    if(lives<=0){
+                        gamestate=GameState::GAME_OVER;
+                    }
+
+                    return true;
+                }
+
+                return false;
+            }),
+        hazards.end()
+    );
+}
+
 void Game::update(float dt)
 {
+    if(gamestate==GameState::GAME_OVER)
+        return;
+
     const Uint8* keyboard = SDL_GetKeyboardState(nullptr);
 
     if (keyboard[SDL_SCANCODE_LEFT])
@@ -229,9 +276,8 @@ void Game::update(float dt)
     {
         hazard.update(dt);
     }
-
     handleCollisions();
-
+    handleHazardReachesLine();
     cleanupObjects();
 
     // std::vector<bool> webDestroyed(webs.size(), false);
@@ -273,21 +319,48 @@ void Game::render()
 {
     SDL_SetRenderDrawColor(renderer, 135, 206, 235, 255);
     SDL_RenderClear(renderer);
-
-    player->render(renderer);
-    for(auto& web: webs){
-        web.render(renderer);
-    }
-    for (auto& hazard : hazards)
+    if (gamestate == GameState::GAME_OVER)
     {
-        hazard.render(renderer);
-    }
+        textManager->renderText(
+            "GAME OVER",
+            300,
+            220
+        );
 
-    textManager->renderText(
-        "SCORE: "+std::to_string(score),
-        20,
-        20
-    );
+        textManager->renderText(
+            "SCORE: " + std::to_string(score),
+            320,
+            270
+        );
+
+        textManager->renderText(
+            "PRESS R OR SPACE TO RESTART",
+            220,
+            320
+        );
+    }
+    else{
+
+        player->render(renderer);
+        for(auto& web: webs){
+            web.render(renderer);
+        }
+        for (auto& hazard : hazards)
+        {
+            hazard.render(renderer);
+        }
+
+        textManager->renderText(
+            "SCORE: "+std::to_string(score),
+            20,
+            20
+        );
+        textManager->renderText(
+            "LIVES: "+std::to_string(lives),
+            20,
+            50
+        );
+    }
     SDL_RenderPresent(renderer);
 }
 

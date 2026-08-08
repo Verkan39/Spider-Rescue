@@ -13,6 +13,7 @@ public:
     void render(SDL_Renderer* renderer) override;
 
     bool isOffScreen() const;
+    bool reachedDangerLine() const;
 
 private:
     SDL_Texture* texture;
