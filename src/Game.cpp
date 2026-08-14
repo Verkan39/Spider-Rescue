@@ -1,5 +1,7 @@
 #include "Game.h"
 #include "CollisionManager.h"
+#include "Bomb.h"
+#include "Drone.h"
 #include <algorithm>
 #include <SDL2/SDL_ttf.h>
 #include <string>
@@ -8,11 +10,12 @@ Game::Game()
     : window(nullptr),
       renderer(nullptr),
       hazardTexture(nullptr),
+      droneTexture(nullptr),
       isRunning(false),
       windowWidth(800),
       windowHeight(600),
       spawnTimer(0.0f),
-      spawnInterval(1.0f),
+      spawnInterval(2.5f),
       score(0),
       textManager(nullptr),
       lives(3),
@@ -78,6 +81,7 @@ bool Game::init()
     textureManager->loadTexture("assets/images/spiderman.png");
 
     hazardTexture =textureManager->loadTexture("assets/images/bomb.png");
+    droneTexture = textureManager->loadTexture("assets/images/drone.png");
     player = new Player(playerTexture);
 
     return true;
@@ -92,12 +96,14 @@ void Game::handleCollisions()
     {
         for (int j = 0; j < hazards.size(); j++)
         {
-            if (!hazardHit[j] && CollisionManager::checkCollision(webs[i], hazards[j]))
+            if (!hazardHit[j] && CollisionManager::checkCollision(webs[i], *hazards[j]))
             {
                 webHit[i] = true;
                 hazardHit[j] = true;
 
-                score++;
+                int pts = hazards[j]->getPoints();
+                score += pts;
+                floatingTexts.push_back({"+" + std::to_string(pts), hazards[j]->getX(), hazards[j]->getY(), 0.0f, 1.0f, {0, 255, 0, 255}});
             }
         }
     }
@@ -110,12 +116,12 @@ void Game::handleCollisions()
             remainingWebs.push_back(webs[i]);
     }
 
-    std::vector<Hazard> remainingHazards;
+    std::vector<std::unique_ptr<Hazard>> remainingHazards;
 
     for (int i = 0; i < hazards.size(); i++)
     {
         if (!hazardHit[i])
-            remainingHazards.push_back(hazards[i]);
+            remainingHazards.push_back(std::move(hazards[i]));
     }
 
     webs = std::move(remainingWebs);
@@ -139,9 +145,9 @@ void Game::cleanupObjects()
         std::remove_if(
             hazards.begin(),
             hazards.end(),
-            [](const Hazard& hazard)
+            [](const std::unique_ptr<Hazard>& hazard)
             {
-                return hazard.isOffScreen();
+                return hazard->isOffScreen();
             }),
         hazards.end()
     );
@@ -153,7 +159,9 @@ void Game::restartGame(){
     gamestate=GameState::PLAYING;
     webs.clear();
     hazards.clear();
+    floatingTexts.clear();
     spawnTimer=0.0f;
+    spawnInterval=2.5f;
 }
 
 void Game::processEvents()
@@ -192,11 +200,12 @@ void Game::handleHazardReachesLine()
         std::remove_if(
             hazards.begin(),
             hazards.end(),
-            [this](const Hazard& hazard)
+            [this](const std::unique_ptr<Hazard>& hazard)
             {
-                if (hazard.reachedDangerLine())
+                if (hazard->reachedDangerLine())
                 {
                     lives--;
+                    floatingTexts.push_back({"-1 Life", hazard->getX(), hazard->getY(), 0.0f, 1.0f, {255, 0, 0, 255}});
 
                     SDL_Log(
                         "Hazard reached the line! Lives: %d",
@@ -250,14 +259,18 @@ void Game::update(float dt)
         std::remove_if(
             hazards.begin(),
             hazards.end(),
-            [](const Hazard& h)
+            [](const std::unique_ptr<Hazard>& h)
             {
-                return h.isOffScreen();
+                return h->isOffScreen();
             }),
         hazards.end()
     );
 
     spawnTimer += dt;
+
+    if (spawnInterval > 0.5f) {
+        spawnInterval -= 0.05f * dt;
+    }
 
     if (spawnTimer >= spawnInterval)
     {
@@ -265,17 +278,27 @@ void Game::update(float dt)
 
         float x = rand() % (windowWidth - 50);
 
-        hazards.emplace_back(
-            x,
-            -50,
-            hazardTexture
-        );
+        if (rand() % 2 == 0) {
+            hazards.push_back(std::make_unique<Bomb>(x, -50, hazardTexture));
+        } else {
+            hazards.push_back(std::make_unique<Drone>(x, -50, droneTexture));
+        }
     }
 
     for (auto& hazard : hazards)
     {
-        hazard.update(dt);
+        hazard->update(dt);
     }
+
+    for (auto& ft : floatingTexts) {
+        ft.y -= 30.0f * dt;
+        ft.timer += dt;
+    }
+    floatingTexts.erase(
+        std::remove_if(floatingTexts.begin(), floatingTexts.end(),
+            [](const FloatingText& ft) { return ft.timer >= ft.maxTime; }),
+        floatingTexts.end()
+    );
     handleCollisions();
     handleHazardReachesLine();
     cleanupObjects();
@@ -347,7 +370,10 @@ void Game::render()
         }
         for (auto& hazard : hazards)
         {
-            hazard.render(renderer);
+            hazard->render(renderer);
+        }
+        for (const auto& ft : floatingTexts) {
+            textManager->renderText(ft.text, static_cast<int>(ft.x), static_cast<int>(ft.y), ft.color);
         }
 
         textManager->renderText(

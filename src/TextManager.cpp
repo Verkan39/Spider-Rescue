@@ -37,19 +37,18 @@ bool TextManager::loadFont(
 void TextManager::renderText(
     const std::string& text,
     int x,
-    int y
+    int y,
+    SDL_Color color
 )
 {
     if (!font)
         return;
 
-    SDL_Color white = {255, 255, 255, 255};
-
     SDL_Surface* surface =
         TTF_RenderText_Solid(
             font,
             text.c_str(),
-            white
+            color
         );
 
     if (!surface)

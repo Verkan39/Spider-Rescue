@@ -20,6 +20,8 @@ add_executable(
     src/Web.cpp
     src/Entity.cpp
     src/Hazard.cpp
+    src/Bomb.cpp
+    src/Drone.cpp
     src/CollisionManager.cpp
     src/TextManager.cpp
 )

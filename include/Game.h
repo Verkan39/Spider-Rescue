@@ -6,8 +6,18 @@
 #include "Web.h"
 #include "Hazard.h"
 #include "TextManager.h"
+#include <memory>
 
 #include <SDL2/SDL.h>
+#include <string>
+
+struct FloatingText {
+    std::string text;
+    float x, y;
+    float timer;
+    float maxTime;
+    SDL_Color color;
+};
 
 class Game
 {
@@ -20,7 +30,8 @@ public:
     void clean();
 
     std::vector<Web> webs;
-    std::vector<Hazard> hazards;
+    std::vector<std::unique_ptr<Hazard>> hazards;
+    std::vector<FloatingText> floatingTexts;
     enum class GameState{
         PLAYING,
         GAME_OVER
@@ -31,6 +42,7 @@ private:
     TextureManager* textureManager;
     TextManager* textManager;
     SDL_Texture* hazardTexture;
+    SDL_Texture* droneTexture;
     GameState gamestate;
 
 private:

@@ -16,7 +16,8 @@ public:
     void renderText(
         const std::string& text,
         int x,
-        int y
+        int y,
+        SDL_Color color = {255, 255, 255, 255}
     );
 
 private:
