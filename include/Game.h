@@ -43,6 +43,7 @@ private:
     TextManager* textManager;
     SDL_Texture* hazardTexture;
     SDL_Texture* droneTexture;
+    SDL_Texture* bgTexture;
     GameState gamestate;
 
 private:
@@ -66,6 +67,7 @@ private:
     int windowHeight;
     float spawnTimer;
     float spawnInterval;
+    float gameOverTimer;
 };
 
 #endif

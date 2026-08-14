@@ -11,11 +11,13 @@ Game::Game()
       renderer(nullptr),
       hazardTexture(nullptr),
       droneTexture(nullptr),
+      bgTexture(nullptr),
       isRunning(false),
       windowWidth(800),
       windowHeight(600),
       spawnTimer(0.0f),
       spawnInterval(2.5f),
+      gameOverTimer(0.0f),
       score(0),
       textManager(nullptr),
       lives(3),
@@ -82,6 +84,7 @@ bool Game::init()
 
     hazardTexture =textureManager->loadTexture("assets/images/bomb.png");
     droneTexture = textureManager->loadTexture("assets/images/drone.png");
+    bgTexture = textureManager->loadTexture("assets/images/bg.jpg");
     player = new Player(playerTexture);
 
     return true;
@@ -162,6 +165,7 @@ void Game::restartGame(){
     floatingTexts.clear();
     spawnTimer=0.0f;
     spawnInterval=2.5f;
+    gameOverTimer=0.0f;
 }
 
 void Game::processEvents()
@@ -176,7 +180,7 @@ void Game::processEvents()
         if (event.type == SDL_KEYDOWN)
         {
             if(gamestate==GameState::GAME_OVER){
-                if(event.key.keysym.sym==SDLK_r || event.key.keysym.sym==SDLK_SPACE){
+                if(gameOverTimer >= 15.0f && (event.key.keysym.sym==SDLK_r || event.key.keysym.sym==SDLK_SPACE)){
                     restartGame();
                 }
             }
@@ -226,8 +230,10 @@ void Game::handleHazardReachesLine()
 
 void Game::update(float dt)
 {
-    if(gamestate==GameState::GAME_OVER)
+    if(gamestate==GameState::GAME_OVER) {
+        gameOverTimer += dt;
         return;
+    }
 
     const Uint8* keyboard = SDL_GetKeyboardState(nullptr);
 
@@ -342,25 +348,45 @@ void Game::render()
 {
     SDL_SetRenderDrawColor(renderer, 135, 206, 235, 255);
     SDL_RenderClear(renderer);
+    
+    if (bgTexture) {
+        SDL_RenderCopy(renderer, bgTexture, nullptr, nullptr);
+    }
+    
+    SDL_Color yellow = {255, 255, 0, 255};
+    SDL_Color red = {255, 0, 0, 255};
+
     if (gamestate == GameState::GAME_OVER)
     {
         textManager->renderText(
             "GAME OVER",
             300,
-            220
+            220,
+            red
         );
 
         textManager->renderText(
             "SCORE: " + std::to_string(score),
             320,
-            270
+            270,
+            yellow
         );
 
-        textManager->renderText(
-            "PRESS R OR SPACE TO RESTART",
-            220,
-            320
-        );
+        if (gameOverTimer < 15.0f) {
+            textManager->renderText(
+                "COOLDOWN: " + std::to_string(static_cast<int>(15.0f - gameOverTimer)) + "s",
+                300,
+                320,
+                yellow
+            );
+        } else {
+            textManager->renderText(
+                "PRESS R OR SPACE TO RESTART",
+                220,
+                320,
+                yellow
+            );
+        }
     }
     else{
 
@@ -379,12 +405,14 @@ void Game::render()
         textManager->renderText(
             "SCORE: "+std::to_string(score),
             20,
-            20
+            20,
+            yellow
         );
         textManager->renderText(
             "LIVES: "+std::to_string(lives),
             20,
-            50
+            50,
+            yellow
         );
     }
     SDL_RenderPresent(renderer);
