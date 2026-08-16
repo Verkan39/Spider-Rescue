@@ -19,6 +19,7 @@ Game::Game()
       spawnInterval(2.5f),
       gameOverTimer(0.0f),
       score(0),
+      highScore(0),
       textManager(nullptr),
       lives(3),
       gamestate(GameState::PLAYING)
@@ -106,6 +107,9 @@ void Game::handleCollisions()
 
                 int pts = hazards[j]->getPoints();
                 score += pts;
+                if (score > highScore) {
+                    highScore = score;
+                }
                 floatingTexts.push_back({"+" + std::to_string(pts), hazards[j]->getX(), hazards[j]->getY(), 0.0f, 1.0f, {0, 255, 0, 255}});
             }
         }
@@ -361,14 +365,21 @@ void Game::render()
         textManager->renderText(
             "GAME OVER",
             300,
-            220,
+            200,
             red
         );
 
         textManager->renderText(
             "SCORE: " + std::to_string(score),
             320,
-            270,
+            240,
+            yellow
+        );
+
+        textManager->renderText(
+            "MAX SCORE: " + std::to_string(highScore),
+            320,
+            280,
             yellow
         );
 
@@ -409,9 +420,15 @@ void Game::render()
             yellow
         );
         textManager->renderText(
-            "LIVES: "+std::to_string(lives),
+            "MAX SCORE: "+std::to_string(highScore),
             20,
             50,
+            yellow
+        );
+        textManager->renderText(
+            "LIVES: "+std::to_string(lives),
+            20,
+            80,
             yellow
         );
     }

@@ -54,6 +54,7 @@ private:
     void cleanupObjects();
     void handleHazardReachesLine();
     int score;
+    int highScore;
     void restartGame();
 
 private:
